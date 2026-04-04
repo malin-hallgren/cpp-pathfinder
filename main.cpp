@@ -6,18 +6,31 @@
 
 
 int main() {
-	std::tuple temp = Layout::GetWalkable(3);
+	std::tuple temp = Layout::GetWalkable(1);
 
 	std::vector<uint8_t> grid = std::get<0>(temp);
 	std::vector<std::string> maze = std::get<1>(temp);
-	int numCols = std::get<2>(temp);
+	size_t numCols = std::get<2>(temp);
+	size_t numRows = maze.size();
 
-	std::tuple endpoints = Node::GetStartEndNodes(std::make_tuple(1, 1), std::make_tuple(10, 14), grid, numCols);
+	if (numCols == 0 || numRows * numCols != grid.size()) {
+		std::cerr << "Invalid grid dimensions: grid.size()=" << grid.size() << " numCols=" << numCols << "\n";
+		return 1;
+	}
 
+	std::tuple endpoints = Node::GetStartEndNodes(std::make_tuple(1, 1), std::make_tuple(19, 22), grid, numCols);
+
+	bool validEndpoints = std::get<0>(endpoints);
 	Node startNode = std::get<1>(endpoints);
 	Node endNode = std::get<2>(endpoints);
 
-	Pathfinder pf(static_cast<size_t>(numCols), grid.size() / static_cast<size_t>(numCols), grid);
+	if (!validEndpoints)
+	{
+		std::cerr << "Invalid start or end node.\n";
+		return 1;
+	}
+
+	Pathfinder pf(grid.size() /  static_cast<size_t>(numCols), static_cast<size_t>(numCols), grid);
 
 	auto start = std::chrono::high_resolution_clock::now();
 	auto path = pf.FindPath(startNode, endNode);

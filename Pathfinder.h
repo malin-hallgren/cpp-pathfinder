@@ -35,5 +35,17 @@ public:
 	{
 		return (row < rows && col < cols);
 	}
+
+	struct NodeComparator
+	{
+		bool operator()(const Node& a, const Node& b) const
+		{
+			if (a.F() == b.F())
+			{
+				return a.h > b.h; // Tie-breaker: prefer nodes with lower h, closer to goal
+			}
+			return a.F() > b.F(); // Min-heap based on F score
+		}
+	};
 };
 

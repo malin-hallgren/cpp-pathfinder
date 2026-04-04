@@ -6,21 +6,21 @@
 
 std::vector<Node> Pathfinder::FindPath(const Node& startNode, const Node& endNode)
 {
-	// Comparator: sort by f value (lower f = higher priority)
-	auto cmp = [](const Node& a, const Node& b) {
-		return a.F() > b.F();  // reverse: min-heap
-		};
-
-	std::priority_queue<Node, std::vector<Node>, decltype(cmp)> openSet(cmp);
+	std::priority_queue<Node, std::vector<Node>, Pathfinder::NodeComparator> openSet;
 
 	std::vector<std::vector<float>> bestF(rows, std::vector<float>(cols, std::numeric_limits<float>::max()));
-	std::vector<std::vector<bool>> closedSet(rows, std::vector<bool>(cols, false));
+	std::vector<std::vector<uint8_t>> closedSet(rows, std::vector<uint8_t>(cols, false));
 	std::vector<std::vector<std::pair<int, int>>> parent(rows, std::vector<std::pair<int, int>>(cols, { -1, -1 }));
 
 	Node start = startNode;
 	start.g = 0.0f;
 	start.h = Manhattan(start.row, endNode.row, start.col, endNode.col);
 	openSet.push(start);
+
+	if (start.row >= 0 && start.col >= 0 && static_cast<size_t>(start.row) < rows && static_cast<size_t>(start.col) < cols)
+	{
+		bestF[static_cast<size_t>(start.row)][static_cast<size_t>(start.col)] = 0.0f;
+	}
 
 	bool foundPath = false;
 
@@ -32,46 +32,41 @@ std::vector<Node> Pathfinder::FindPath(const Node& startNode, const Node& endNod
 		int r = current.row;
 		int c = current.col;
 
+		if (r == endNode.row && c == endNode.col)
+		{
+			foundPath = true;
+			break; // Path found
+		}
 
 		if (current.g > bestF[static_cast<size_t>(r)][static_cast<size_t>(c)])
 		{
 			continue; // Skip if we already have a better path to this node
 		}
-		if (closedSet[static_cast<size_t>(r)][static_cast<size_t>(c)])
+		if (closedSet[static_cast<size_t>(r)][static_cast<size_t>(c)] == 1)
 		{
 			continue; // Skip if already evaluated
 		}
 
-		closedSet[static_cast<size_t>(r)][static_cast<size_t>(c)] = true;
+		closedSet[static_cast<size_t>(r)][static_cast<size_t>(c)] = 1;
 
 		for (std::pair<int, int> neighbour : NEIGHBOR_OFFSETS)
 		{
 			int nr = r + neighbour.first;
 			int nc = c + neighbour.second;
 
-
-			if (!Node::IsWalkable(grid, nr, nc, static_cast<int>(cols)))
+			if (!Node::IsWalkable(grid, nr, nc, cols))
 			{
 				continue;
 			}
 
 			
-			if (closedSet[static_cast<size_t>(nr)][static_cast<size_t>(nc)])
+			if (closedSet[static_cast<size_t>(nr)][static_cast<size_t>(nc)] == 1)
 			{
 				continue;
 			}
 
 
-			if (nr == endNode.row && nc == endNode.col)
-			{
-				parent[static_cast<size_t>(nr)][static_cast<size_t>(nc)] = { r, c };
-				foundPath = true;
-
-				//visualizer goes here
-				break;
-			}
-
-			if (!closedSet[static_cast<size_t>(nr)][static_cast<size_t>(nc)])
+			if (closedSet[static_cast<size_t>(nr)][static_cast<size_t>(nc)] == 0)
 			{
 				float tentativeG = current.g + COST; //if we want diags ceck nr !=0/ nc!=0 and add sqrt(2) instead of 1
 				if (tentativeG < bestF[static_cast<size_t>(nr)][static_cast<size_t>(nc)])
@@ -110,4 +105,7 @@ std::vector<Node> Pathfinder::FindPath(const Node& startNode, const Node& endNod
 	std::reverse(path.begin(), path.end());
 	return path;
 }
+
+
+	
 

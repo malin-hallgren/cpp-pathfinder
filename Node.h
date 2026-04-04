@@ -25,10 +25,10 @@ public:
 	void SetEnd(bool v = false) { isEnd = v; }
 	float F() const{ return g + h; }
 
-	static bool IsWalkable(const std::vector<uint8_t>& grid, int row, int col, int numCols);
+	static bool IsWalkable(const std::vector<uint8_t>& grid, int row, int col, size_t numCols);
 	static inline size_t Index(size_t r, size_t c, size_t cols) { return r * cols + c; }
 
-	static std::tuple<bool, Node, Node> GetStartEndNodes(std::tuple<int, int>, std::tuple<int, int>, const std::vector<uint8_t>& grid, int numCols);
+	static std::tuple<bool, Node, Node> GetStartEndNodes(std::tuple<int, int>, std::tuple<int, int>, const std::vector<uint8_t>& grid, size_t numCols);
 
 
 };
