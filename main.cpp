@@ -18,7 +18,7 @@ int main() {
 		return 1;
 	}
 
-	std::tuple endpoints = Node::GetStartEndNodes(std::make_tuple(1, 1), std::make_tuple(19, 22), grid, numCols);
+	std::tuple endpoints = Node::GetStartEndNodes(std::make_tuple(1, 1), std::make_tuple(19, 25), grid, numCols);
 
 	bool validEndpoints = std::get<0>(endpoints);
 	Node startNode = std::get<1>(endpoints);
